@@ -1,0 +1,127 @@
+{
+  "date_kst": "2027-01-01",
+  "time_kst": "15:04",
+  "trustgraph": "3.2.5",
+  "collection": "grounded-mvp-live-fixed-20270101",
+  "input_commits": {
+    "grounded-memory/memory-store": "6ca3fa05e1bbba7307ed94e043de0926e6520f2f",
+    "grounded-memory/extractor": "327099be00fcccac3f3c6c3f791753f25148bd87"
+  },
+  "extraction": "Deterministic Ontology Anything plugin with intentionally ungrounded probe claims per document; not LLM extraction.",
+  "input_sha256": {
+    "sample-contracts.ttl": "b55413e9361ada55d55c4019194dd59a7cadb0469a30029933c5486ce4d096a0",
+    "sample-lecture.ttl": "73fd02635cb09f4385972380aaee5f807c169e71fe12ce7c8b580fed1b0236b9",
+    "sample-noori.ttl": "461b310f53cf114e93c2908d67d3be094c933f0a8dc384668893b6daa5505b94"
+  },
+  "query_sha256": {
+    "q1-engrams-with-evidence.rq": "cd2108368c1af596099da03f2ad595c28d3e1b1f053ef4067c549419aebcfc19",
+    "q2-rejected-claims.rq": "6e1521242d82f56dfcbdd5ddfc73b3983cdd4a867f5e9036628c496e56cda28f",
+    "q3-unsupported-citations.rq": "a3965bc2a2e85c74d3156998240e448dc7e095daff9e646c663b05e5d0eb44fb",
+    "q4-summary-counts.rq": "746246f880bdda8a62e31c2f747c92c6e978c55a4bd2bba5ecf5ae39743bcdfb"
+  },
+  "script_exit_code": 0,
+  "shacl_before_load": true,
+  "shacl_exported_graph": true,
+  "export_matches_loaded_rdf": true,
+  "exported_triples": 1440,
+  "before_query_fix": {
+    "q1-engrams-with-evidence": {
+      "rdflib_rows": 31,
+      "trustgraph_rows": 31,
+      "missing": 31,
+      "unexpected": 31,
+      "match": false,
+      "trustgraph_rows_with_quote": 0,
+      "trustgraph_rows_with_source": 0,
+      "trustgraph_rows_with_page": 11,
+      "trustgraph_rows_with_line": 10
+    },
+    "q2-rejected-claims": {
+      "rdflib_rows": 6,
+      "trustgraph_rows": 6,
+      "missing": 6,
+      "unexpected": 6,
+      "match": false,
+      "trustgraph_rows_with_quote": 0,
+      "trustgraph_rows_with_source": 0
+    },
+    "q3-unsupported-citations": {
+      "rdflib_rows": 0,
+      "trustgraph_rows": 0,
+      "missing": 0,
+      "unexpected": 0,
+      "match": true
+    },
+    "q4-summary-counts": {
+      "rdflib_rows": 1,
+      "trustgraph_rows": 1,
+      "missing": 0,
+      "unexpected": 0,
+      "match": true,
+      "rdflib": [
+        {
+          "engrams": 31,
+          "evidenceSegments": 37,
+          "rejectedClaims": 6
+        }
+      ],
+      "trustgraph": [
+        {
+          "engrams": 31,
+          "evidenceSegments": 37,
+          "rejectedClaims": 6
+        }
+      ]
+    }
+  },
+  "after_query_fix": {
+    "q1-engrams-with-evidence": {
+      "rdflib_rows": 31,
+      "trustgraph_rows": 31,
+      "missing": 0,
+      "unexpected": 0,
+      "match": true,
+      "trustgraph_rows_with_quote": 31,
+      "trustgraph_rows_with_source": 31,
+      "trustgraph_rows_with_page": 11,
+      "trustgraph_rows_with_line": 10
+    },
+    "q2-rejected-claims": {
+      "rdflib_rows": 6,
+      "trustgraph_rows": 6,
+      "missing": 0,
+      "unexpected": 0,
+      "match": true,
+      "trustgraph_rows_with_quote": 6,
+      "trustgraph_rows_with_source": 6
+    },
+    "q3-unsupported-citations": {
+      "rdflib_rows": 0,
+      "trustgraph_rows": 0,
+      "missing": 0,
+      "unexpected": 0,
+      "match": true
+    },
+    "q4-summary-counts": {
+      "rdflib_rows": 1,
+      "trustgraph_rows": 1,
+      "missing": 0,
+      "unexpected": 0,
+      "match": true,
+      "rdflib": [
+        {
+          "engrams": 31,
+          "evidenceSegments": 37,
+          "rejectedClaims": 6
+        }
+      ],
+      "trustgraph": [
+        {
+          "engrams": 31,
+          "evidenceSegments": 37,
+          "rejectedClaims": 6
+        }
+      ]
+    }
+  }
+}

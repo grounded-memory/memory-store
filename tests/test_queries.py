@@ -3,8 +3,12 @@ from pathlib import Path
 import pytest
 from rdflib import Graph, Namespace
 from rdflib.namespace import PROV
+from rdflib.paths import Path as PropertyPath
+from rdflib.plugins.sparql import prepareQuery
+from rdflib.plugins.sparql.algebra import traverse
+from rdflib.plugins.sparql.parserutils import CompValue
 
-from grounded_memory_store.queries import Q3, Q4, load_graph, run_queries
+from grounded_memory_store.queries import Q3, Q4, load_graph, query_paths, run_queries
 from grounded_memory_store.validate import validate_graph
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,6 +32,22 @@ def evidence(base, engram, content, strength, segment, quote, source,
 
 def rejected(base, claim, content, reason, **optional):
     return {"claim": base + claim, "content": content, "rejectionReason": str(ENG[reason]), **optional}
+
+
+@pytest.mark.parametrize("name", [Q1, Q2])
+def test_evidence_queries_use_trustgraph_compatible_form(name):
+    path = next(path for path in query_paths() if path.stem == name)
+    algebra = prepareQuery(path.read_text(encoding="utf-8")).algebra
+
+    def check_optional_body(node):
+        assert not (isinstance(node, CompValue) and node.name == "LeftJoin"), "Nested OPTIONAL"
+
+    def check_form(node):
+        assert not isinstance(node, PropertyPath), "Property path"
+        if isinstance(node, CompValue) and node.name == "LeftJoin":
+            traverse(node.p2, visitPre=check_optional_body)
+
+    traverse(algebra, visitPre=check_form)
 
 
 def test_vendored_example_exact_rows():

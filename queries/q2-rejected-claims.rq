@@ -1,16 +1,15 @@
 PREFIX eng: <https://kairose-master.github.io/engram-ontology/ns#>
 PREFIX oa: <http://www.w3.org/ns/oa#>
 PREFIX prov: <http://www.w3.org/ns/prov#>
-
 SELECT DISTINCT ?claim ?content ?rejectionReason ?quote ?source WHERE {
     ?claim a eng:RejectedClaim ; eng:rejectionReason ?rejectionReason .
     OPTIONAL { ?claim eng:content ?content }
+    OPTIONAL { ?claim eng:citedSegment ?segment . ?segment oa:hasSelector ?selector . ?selector oa:exact ?quote . }
     OPTIONAL {
-        ?claim eng:citedSegment ?segment .
-        OPTIONAL { ?segment oa:hasSelector/oa:exact ?quote }
-        OPTIONAL {
-            ?segment (oa:hasSource|prov:wasQuotedFrom) ?source .
-            ?source a eng:RawEvent .
-        }
+        ?claim eng:citedSegment ?sourceSegment .
+        { ?sourceSegment oa:hasSource ?source . }
+        UNION
+        { ?sourceSegment prov:wasQuotedFrom ?source . }
+        ?source a eng:RawEvent .
     }
 }

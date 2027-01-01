@@ -7,7 +7,7 @@ import sys
 import pytest
 from rdflib import BNode
 
-from test_queries import EXAMPLE, MULTI, ONTOLOGY, Q1, Q3, Q4, ROOT, SHAPES
+from test_queries import EXAMPLE, MULTI, ONTOLOGY, Q1, Q2, Q3, Q4, ROOT, SHAPES
 from grounded_memory_store.queries import load_graph
 
 
@@ -42,6 +42,32 @@ def test_cli_parity_roundtrip(tmp_path):
     assert run.returncode == 1
     assert json.loads(run.stderr) == {Q1: {"missing": results[Q1], "unexpected": []},
                                       Q3: {"error": "Missing output"}}
+
+
+def test_cli_parity_rejects_empty_evidence_cells(tmp_path):
+    output = tmp_path / "rdflib.json"
+    tg = tmp_path / "tg"
+    tg.mkdir()
+    run = cli("query", "--ontology", ONTOLOGY, "--data", EXAMPLE, "--out", output)
+    assert run.returncode == 0, run.stderr
+    results = json.loads(output.read_text(encoding="utf-8"))
+
+    expected = {}
+    for name, rows in results.items():
+        live_rows = [{column: str(value) for column, value in row.items()} for row in rows]
+        if name in (Q1, Q2):
+            index = next(i for i, row in enumerate(rows) if "quote" in row and "source" in row)
+            live_rows[index].update(quote="", source="")
+            expected[name] = {
+                "missing": [rows[index]],
+                "unexpected": [{key: value for key, value in rows[index].items()
+                                if key not in ("quote", "source")}],
+            }
+        (tg / f"{name}.json").write_text(json.dumps(live_rows), encoding="utf-8")
+
+    run = cli("check-parity", "--rdflib", output, "--trustgraph-dir", tg)
+    assert run.returncode == 1
+    assert json.loads(run.stderr) == expected
 
 
 def test_offline_script_and_unchecked_policy(tmp_path):
