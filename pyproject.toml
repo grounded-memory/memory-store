@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "grounded-memory-store"
+version = "0.1.0"
+description = "Query and verify grounded Engram RDF records"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+dependencies = ["rdflib>=7.1,<8", "pyshacl>=0.30,<1"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10"]
+trustgraph = ["trustgraph-cli==3.2.5"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/grounded_memory_store"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"queries" = "grounded_memory_store/_queries"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
