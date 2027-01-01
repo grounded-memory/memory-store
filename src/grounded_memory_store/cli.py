@@ -49,7 +49,7 @@ def main(argv=None):
                 print(json_text(differences), end="", file=sys.stderr)
                 return 1
             print("Parity OK (all four queries)")
-    except (OSError, ValueError, ParserError) as exc:
+    except (OSError, ValueError, ParserError, SyntaxError) as exc:
         print(f"{args.command}: {exc}", file=sys.stderr)
         return 1
     return 0

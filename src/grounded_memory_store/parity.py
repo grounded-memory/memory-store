@@ -77,7 +77,8 @@ def parse_output(text):
     if text.lstrip().startswith(("[", "{")):
         payload = json.loads(text, parse_float=Decimal)
         if isinstance(payload, dict):
-            payload = payload.get("results", {}).get("bindings")
+            results = payload.get("results")
+            payload = results.get("bindings") if isinstance(results, dict) else None
         if not isinstance(payload, list):
             raise ValueError("Expected SELECT rows in JSON output")
         return normalize_rows(payload)
@@ -88,7 +89,10 @@ def parse_output(text):
     if len(lines) > 1 and re.fullmatch(r"-+(?:\+-+)*", lines[1]):
         # TrustGraph pads each field to the width encoded in the separator.
         # Using these widths preserves embedded ' | ' inside literal cells.
-        widths = [len(part) for part in lines[1].split("+")]
+        segments = lines[1].split("+")
+        widths = [len(part) - (i > 0) - (i < len(segments) - 1) for i, part in enumerate(segments)]
+        if any(width < 1 for width in widths):
+            raise ValueError("Malformed TrustGraph table separator")
 
         def table_cells(line):
             cells = []
