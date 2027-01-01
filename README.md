@@ -1,8 +1,9 @@
 # Grounded memory store
 
 Stage 1 queries and verifies Engram Ontology v0.2.0 RDF records against
-rdflib and TrustGraph 3.2.5. It does not perform quote matching or assign
-verification status; it reads the evidence assertions already in the graph.
+rdflib and TrustGraph 3.2.5. That path does not perform quote matching or
+assign verification status; it reads the evidence assertions already in the
+graph. The separate [Recall Memory](#recall-memory) API does match quotes.
 
 ## Offline quickstart
 
@@ -57,6 +58,39 @@ explicit triples for the selector and `UNION` for the two source predicates.
 Optional environment variables: `ENGRAM_ONTOLOGY_DIR` (a checkout containing
 `ontology/engram.ttl` and `shapes/engram.shacl.ttl`; defaults to the vendored
 files), `OUT` (artifact parent), and `PY` (Python executable).
+
+## Recall Memory
+
+The Python API stores claims only when their quotes occur in the source, and
+recalls everything derived from a source when that source changes:
+
+```python
+from grounded_memory_store import (ClaimInput, SimpleQuoteExtractor, SQLiteRecallStore,
+                                   ingest_document, recall_source, reverify_pending)
+
+extractor = SimpleQuoteExtractor()
+with SQLiteRecallStore("recall.db") as store:
+    ingest_document("team", "memo", "Ship on Monday. Use the blue box.", [
+        ClaimInput("day", "Shipping is on Monday.", "memo", "Ship on Monday"),
+        ClaimInput("box", "Boxes are blue.", "memo", "Use the blue box"),
+    ], extractor=extractor, store=store)
+    recall_source(store, "team", "memo", "rev-2", new_text="Ship on Friday. Use the blue box.")
+    for result in reverify_pending(store, "team", extractor=extractor):
+        print(result.engram_id, result.status)  # box active, day rejected
+    turtle = store.export_turtle("team")
+```
+
+- Omit `new_text` to retract a source, or pass `span_range` to recall part of it.
+- Use `recall_source`, not ingest, to revise a source. Ingesting changed text
+  does not recheck engrams already grounded in it.
+- Check `truncated` on the report: if it is set, `max_depth` or the node limit
+  left some derived engrams active.
+- Re-verification checks that a quote still occurs, not that it still supports
+  the meaning of the claim.
+- The Turtle export passes the vendored SHACL shapes. Because `eng:active`
+  requires an evaluation gate, active engrams export as `eng:candidate`, with
+  the store status in `recall:lifecycleStatus`. Engram-to-engram derivation
+  uses `prov:qualifiedDerivation`. `eng:strength` is a fixed 0.5 placeholder.
 
 ## Python CLI
 
