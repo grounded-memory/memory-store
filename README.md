@@ -46,6 +46,9 @@ turns blank nodes into relative IRIs, so live mode first maps blank nodes to
 stable, file-scoped absolute IRIs in a transport copy. Inputs stay unchanged.
 The live rdflib baseline uses those same transport copies.
 
+See the [January 1, 2027 live parity evidence](docs/evidence/README.md)
+for the TrustGraph 3.2.5 results.
+
 TrustGraph 3.2.5 can return the expected row counts for Q1 and Q2 but leave
 `quote` and `source` unbound when property paths are used inside nested
 `OPTIONAL` blocks. Keep these queries in their flat `OPTIONAL` form: use
