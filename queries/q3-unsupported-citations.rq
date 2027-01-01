@@ -1,0 +1,12 @@
+PREFIX eng: <https://kairose-master.github.io/engram-ontology/ns#>
+PREFIX oa: <http://www.w3.org/ns/oa#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+SELECT DISTINCT ?engram ?segment ?source ?verificationStatus WHERE {
+    ?engram a eng:Engram ; eng:hasEvidenceSegment ?segment .
+    ?segment a eng:EvidenceSegment .
+    OPTIONAL { ?segment (oa:hasSource|prov:wasQuotedFrom) ?source }
+    OPTIONAL { ?segment eng:verificationStatus ?verificationStatus }
+    FILTER (?verificationStatus IN (eng:notFound, eng:unchecked) ||
+            (BOUND(?source) && NOT EXISTS { ?engram prov:wasDerivedFrom ?source }))
+}
