@@ -1,0 +1,51 @@
+@prefix :      <https://kairose-master.github.io/engram-ontology/examples/evidence#> .
+@prefix eng:   <https://kairose-master.github.io/engram-ontology/ns#> .
+@prefix oa:    <http://www.w3.org/ns/oa#> .
+@prefix prov:  <http://www.w3.org/ns/prov#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+
+# SYNTHETIC EXAMPLE. All events and extracted claims are invented.
+
+:team a eng:Tenant ; rdfs:label "Example support team (synthetic)" .
+
+:dispatch a eng:RawEvent ; eng:immutable true ; eng:tenant :team ;
+    eng:summary "Café note: send the tracking link after dispatch." .
+:invoice a eng:RawEvent ; eng:immutable true ; eng:tenant :team ;
+    eng:summary "For billing questions, attach the invoice to the reply." .
+
+:tracking-memory a eng:Engram ; eng:tenant :team ; eng:status eng:candidate ; eng:strength 0.65 ;
+    eng:content "Send tracking details after dispatch." ;
+    prov:wasDerivedFrom :dispatch ; eng:hasEvidenceSegment :tracking-segment .
+
+:tracking-segment a eng:EvidenceSegment, oa:SpecificResource ;
+    oa:hasSource :dispatch ; prov:wasQuotedFrom :dispatch ; eng:verificationStatus eng:verbatim ;
+    eng:page "1"^^xsd:positiveInteger ; eng:line "1"^^xsd:positiveInteger ;
+    oa:hasSelector :tracking-quote, :tracking-position .
+:tracking-quote a oa:TextQuoteSelector ; oa:exact "send the tracking link" ;
+    oa:prefix "Café note: " ; oa:suffix " after dispatch." .
+:tracking-position a oa:TextPositionSelector ; oa:start 11 ; oa:end 33 .
+
+:invoice-memory a eng:Engram ; eng:tenant :team ; eng:status eng:candidate ; eng:strength 0.55 ;
+    eng:content "Include the invoice when replying to billing questions." ;
+    prov:wasDerivedFrom :invoice ; eng:hasEvidenceSegment :invoice-segment .
+
+:invoice-segment a eng:EvidenceSegment, oa:SpecificResource ; oa:hasSource :invoice ;
+    oa:hasSelector [ a oa:TextQuoteSelector ; oa:exact "ATTACH   THE INVOICE" ] ;
+    eng:verificationStatus eng:normalizedMatch .
+
+:tracking-check a eng:EvidenceCheck ; eng:checkedSegment :tracking-segment ;
+    prov:used :tracking-segment ; prov:generated :tracking-check-result .
+:tracking-check-result a prov:Entity ;
+    prov:generatedAtTime "2026-09-01T09:00:00Z"^^xsd:dateTime .
+
+:refund-segment a eng:EvidenceSegment, oa:SpecificResource ; oa:hasSource :invoice ;
+    oa:hasSelector [ a oa:TextQuoteSelector ; oa:exact "refunds are automatic" ] ;
+    eng:verificationStatus eng:notFound .
+
+:rejected-refund a eng:RejectedClaim ; eng:tenant :team ;
+    eng:content "Issue all refunds automatically." ;
+    eng:citedSegment :refund-segment ; eng:rejectionReason eng:evidenceNotFound .
+:rejected-status a eng:RejectedClaim ; eng:tenant :team ;
+    eng:content "Store the candidate with lifecycle status urgent." ;
+    eng:rejectionReason eng:schemaViolation .
