@@ -1,0 +1,15 @@
+grounded-memory/memory-store
+Licensed under the Apache License, Version 2.0.
+
+Engram Ontology by Kairose-master and contributors
+https://github.com/Kairose-master/engram-ontology
+Pinned vocabulary version: 0.2.0
+Pinned source commit: 605c7da5aa186f157833ee88f2a3e3aabe13039d
+The unmodified vocabulary, SHACL shapes, and synthetic example under
+vendor/engram-ontology/ are CC BY 4.0, per the upstream license notice.
+The license text is in vendor/engram-ontology/LICENSE-CC-BY-4.0.txt.
+The upstream reference implementation and tooling are Apache-2.0.
+
+This project interoperates with TrustGraph 3.2.5 (Apache-2.0).
+https://github.com/trustgraph-ai/trustgraph
+No TrustGraph source code is vendored.

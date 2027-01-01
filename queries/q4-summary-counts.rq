@@ -1,0 +1,10 @@
+PREFIX eng: <https://kairose-master.github.io/engram-ontology/ns#>
+
+SELECT (COUNT(DISTINCT ?engram) AS ?engrams)
+       (COUNT(DISTINCT ?segment) AS ?evidenceSegments)
+       (COUNT(DISTINCT ?claim) AS ?rejectedClaims)
+WHERE {
+    { ?engram a eng:Engram }
+    UNION { ?segment a eng:EvidenceSegment }
+    UNION { ?claim a eng:RejectedClaim }
+}
